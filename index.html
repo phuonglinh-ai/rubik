@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bảng tra Rubik 3×3 – F2L · OLL · PLL</title>
+<meta name="description" content="Bảng tra Rubik 3×3: OLL/PLL 2 lần nhìn và hướng dẫn F2L đầy đủ 24 trường hợp, có hình minh họa hướng cầm khối.">
+<style>
+:root{
+  --white:#ffffff; --yellow:#FFD500; --red:#C41E3A; --orange:#FF5800; --blue:#0051BA; --green:#009E60;
+  --ink:#16181c; --ink-2:#4a4f57; --line:#e3e5e9; --bg:#f5f6f8; --card:#ffffff; --body:#1b1d21;
+  --radius:14px; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;font-size:16.5px}
+a{color:var(--blue)}
+.stripe{display:flex;height:6px}
+.stripe span{flex:1}
+.stripe span:nth-child(1){background:var(--white)} .stripe span:nth-child(2){background:var(--yellow)}
+.stripe span:nth-child(3){background:var(--red)} .stripe span:nth-child(4){background:var(--orange)}
+.stripe span:nth-child(5){background:var(--blue)} .stripe span:nth-child(6){background:var(--green)}
+
+/* Header */
+header.site{background:var(--body);color:#fff}
+.hero{max-width:1120px;margin:0 auto;padding:28px 20px 22px;display:flex;gap:20px;align-items:center}
+.logo{display:grid;grid-template-columns:repeat(3,18px);gap:3px;padding:5px;background:#000;border-radius:8px;flex:none;transform:rotate(-8deg)}
+.logo i{width:18px;height:18px;border-radius:3px;display:block}
+.hero h1{margin:0;font-size:clamp(1.4rem,3.4vw,2.1rem);line-height:1.2;letter-spacing:-.01em}
+.hero p{margin:6px 0 0;color:#c9ccd2;font-size:.98rem}
+
+/* Tabs */
+nav.tabs{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.tabs-inner{max-width:1120px;margin:0 auto;padding:0 20px;display:flex;gap:6px;overflow-x:auto}
+.tab-btn{appearance:none;border:0;background:none;font:inherit;font-weight:650;color:var(--ink-2);padding:16px 14px 13px;cursor:pointer;border-bottom:4px solid transparent;white-space:nowrap}
+.tab-btn:hover{color:var(--ink)}
+.tab-btn[aria-selected="true"]{color:var(--ink)}
+.tab-btn[data-tab="ollpll"][aria-selected="true"]{border-color:var(--yellow)}
+.tab-btn[data-tab="f2l"][aria-selected="true"]{border-color:var(--green)}
+.tab-btn .dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px;vertical-align:1px}
+
+main{max-width:1120px;margin:0 auto;padding:22px 20px 60px}
+.panel[hidden]{display:none}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 22px}
+.toc a{font-size:.9rem;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);padding:6px 12px;border-radius:999px}
+.toc a:hover{border-color:var(--ink-2)}
+.panel>h1{font-size:1.75rem;margin:6px 0 4px;letter-spacing:-.01em}
+.meta{color:var(--ink-2);font-size:.92rem;margin:0 0 14px}
+.lead{font-size:1.06rem;max-width:820px}
+
+section.block{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;margin:18px 0;border-top:6px solid var(--accent,var(--ink))}
+section.block h2{margin:0 0 10px;font-size:1.3rem;letter-spacing:-.005em}
+section.block p, section.block li{max-width:860px}
+.accent-y{--accent:var(--yellow)} .accent-r{--accent:var(--red)} .accent-o{--accent:var(--orange)}
+.accent-b{--accent:var(--blue)} .accent-g{--accent:var(--green)} .accent-w{--accent:#c8ccd2}
+code,.alg{font-family:var(--mono)}
+code{background:#f0f1f4;padding:1px 6px;border-radius:6px;font-size:.92em}
+table{border-collapse:collapse;width:100%;max-width:860px;margin:10px 0;font-size:.97rem}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:#f3f4f6}
+td:first-child{font-family:var(--mono);font-weight:650;white-space:nowrap}
+.note{background:#fff8d6;border-left:4px solid var(--yellow);padding:10px 14px;border-radius:8px;margin:12px 0}
+
+/* Cases */
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;margin:16px 0 8px}
+.case{display:flex;gap:14px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;transition:box-shadow .15s,border-color .15s}
+.case:hover{border-color:#cfd3d9;box-shadow:0 4px 14px rgba(20,22,26,.07)}
+.case svg{width:112px;height:112px;flex:none}
+.case h3{margin:0;font-size:1.05rem}
+.case .hint{margin:2px 0 6px;color:var(--ink-2);font-size:.88rem;line-height:1.35}
+.case .alg{font-size:.98rem;font-weight:700;line-height:1.5}
+.case .actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.btn{appearance:none;font:inherit;font-size:.8rem;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);padding:4px 9px;white-space:nowrap;border-radius:8px;cursor:pointer}
+.btn:hover{border-color:var(--ink-2)}
+.btn.play{background:var(--body);color:#fff;border-color:var(--body)}
+.btn.play:hover{background:#000}
+.cases.pairs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.caption{font-size:.85rem;color:var(--ink-2);margin:2px 0 0}
+
+/* Modal */
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,12,15,.55)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.modal-head h3{margin:0;font-size:1.1rem}
+.modal-body{padding:14px 18px 18px}
+.modal-body .alg{font-size:1.05rem;font-weight:700;margin-bottom:8px}
+#player-wrap{width:100%;aspect-ratio:1/1;max-height:60vh;display:grid;place-items:center;background:#f3f4f6;border-radius:12px;overflow:hidden}
+#player-wrap twisty-player{width:100%;height:100%}
+.muted{color:var(--ink-2);font-size:.9rem}
+
+footer{background:var(--body);color:#c9ccd2;font-size:.9rem}
+footer .inner{max-width:1120px;margin:0 auto;padding:22px 20px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--body);color:#fff;padding:8px 16px;border-radius:999px;font-size:.9rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.show{opacity:1}
+
+@media (max-width:640px){
+  section.block{padding:18px 16px}
+  .case svg{width:96px;height:96px}
+  .cases,.cases.pairs{grid-template-columns:1fr}
+}
+@media print{
+  nav.tabs,.toc,.actions,footer,.toast,dialog{display:none!important}
+  .panel[hidden]{display:block!important}
+  body{background:#fff;font-size:12pt}
+  section.block{break-inside:avoid-page;border-color:#ccc}
+  .case{break-inside:avoid}
+  header.site{background:#fff;color:#000} .hero p{color:#333}
+}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="hero">
+    <div class="logo" aria-hidden="true">
+      <i style="background:#FFD500"></i><i style="background:#C41E3A"></i><i style="background:#009E60"></i>
+      <i style="background:#0051BA"></i><i style="background:#ffffff"></i><i style="background:#FF5800"></i>
+      <i style="background:#009E60"></i><i style="background:#FFD500"></i><i style="background:#C41E3A"></i>
+    </div>
+    <div>
+      <h1>Bảng tra Rubik 3×3</h1>
+      <p>OLL/PLL 2 lần nhìn và hướng dẫn F2L · từ phương pháp 7 bước lên CFOP</p>
+    </div>
+  </div>
+  <div class="stripe" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+</header>
+
+<nav class="tabs" aria-label="Chọn phần">
+  <div class="tabs-inner" role="tablist">
+    <button class="tab-btn" role="tab" data-tab="ollpll" aria-selected="true" aria-controls="ollpll"><span class="dot" style="background:var(--yellow)"></span>OLL/PLL 2 lần nhìn</button>
+    <button class="tab-btn" role="tab" data-tab="f2l" aria-selected="false" aria-controls="f2l"><span class="dot" style="background:var(--green)"></span>F2L</button>
+  </div>
+</nav>
+
+<main>
+<!-- ================= TAB 1: OLL/PLL ================= -->
+<div class="panel" id="ollpll" role="tabpanel">
+  <h1>Bảng tra OLL/PLL 2 lần nhìn</h1>
+  <p class="meta">Cập nhật 27/11/2026</p>
+  <nav class="toc" aria-label="Mục lục">
+    <a href="#doc-bang">Cách đọc bảng</a><a href="#oll-1">OLL 1</a><a href="#oll-2">OLL 2</a><a href="#pll-1">PLL 1</a><a href="#pll-2">PLL 2</a><a href="#meo-luyen-tap">Mẹo luyện tập</a>
+  </nav>
+
+  <section class="block accent-w" id="doc-bang">
+    <h2>Cách đọc bảng</h2>
+    <p>Bảng có 16 công thức, thay cho bước 4–7 của phương pháp 7 bước: 3 + 7 công thức OLL để phủ mặt vàng, 2 + 4 công thức PLL để hoán vị tầng cuối. Mọi công thức trong bảng đã được kiểm tra bằng mô phỏng khối Rubik: mỗi công thức giải đúng trường hợp trong hình và giữ nguyên hai tầng dưới.</p>
+    <p><strong>Hình nhìn từ trên xuống.</strong> Ô 3×3 ở giữa là mặt trên (mặt vàng). Các vạch nhỏ quanh viền là màu ở mặt bên của tầng trên: vạch phía dưới hình là <strong>mặt trước</strong> (mặt quay về phía bạn), vạch bên phải là mặt phải. Cầm khối đúng như hình rồi mới làm công thức.</p>
+    <ul>
+      <li><strong>OLL:</strong> ô tô màu = có màu vàng, ô xám = không phải màu vàng.</li>
+      <li><strong>PLL:</strong> mặt trên đã vàng hết; màu ở các vạch viền chỉ để phân biệt, mũi tên chỉ mảnh nào đi tới đâu.</li>
+    </ul>
+    <p><strong>Ký hiệu</strong></p>
+    <table>
+      <thead><tr><th>Ký hiệu</th><th>Nghĩa</th></tr></thead>
+      <tbody>
+        <tr><td>R, L, U, D, F, B</td><td>Xoay mặt phải, trái, trên, dưới, trước, sau 90° theo chiều kim đồng hồ (nhìn thẳng vào mặt đó)</td></tr>
+        <tr><td>R' (có dấu phẩy)</td><td>Xoay ngược chiều kim đồng hồ 90°</td></tr>
+        <tr><td>R2</td><td>Xoay 180°</td></tr>
+        <tr><td>f</td><td>Xoay 2 lớp trước cùng lúc (mặt F + lớp giữa sau nó), cùng chiều F</td></tr>
+        <tr><td>r</td><td>Xoay 2 lớp phải cùng lúc (mặt R + lớp giữa), cùng chiều R</td></tr>
+        <tr><td>M</td><td>Lớp giữa nằm giữa L và R, xoay cùng chiều L</td></tr>
+      </tbody>
+    </table>
+    <p class="muted">Nút <strong>▶ Xem xoay</strong> ở mỗi trường hợp mở hình khối 3D chạy từng bước của công thức (cần kết nối mạng).</p>
+  </section>
+
+  <section class="block accent-y" id="oll-1">
+    <h2>OLL 1 – Dấu cộng vàng</h2>
+    <p>Mỗi trường hợp chỉ cần làm 1 công thức là ra dấu cộng, không phải lặp lại như phương pháp 7 bước. Ở bước này chỉ cần nhìn cạnh, nên các ô góc để trống.</p>
+    <div class="cases" data-group="oll1"></div>
+    <p class="caption">OLL 1 · 3 trường hợp dấu cộng vàng</p>
+    <p>Chú ý chữ L: phải đặt chữ L ở góc trước–phải như hình thì công thức <code>f R U R' U' f'</code> mới đúng.</p>
+  </section>
+
+  <section class="block accent-y" id="oll-2">
+    <h2>OLL 2 – Phủ kín mặt vàng</h2>
+    <p>Dấu cộng đã xong, giờ chỉ nhìn 4 góc. Đếm số góc có màu vàng hướng lên: 1 góc là Sune hoặc Antisune, 0 góc là H hoặc Pi, 2 góc là Đèn pha, T hoặc Nơ. Sau đó xem vạch vàng ở mặt bên để biết đúng trường hợp.</p>
+    <div class="cases" data-group="oll2"></div>
+    <p class="caption">OLL 2 · 7 trường hợp góc vàng</p>
+    <p>Sune và Antisune dễ nhầm: cùng có 1 góc vàng hướng lên, hãy nhìn góc trước–phải. Nếu vàng ở mặt trước là Sune, nếu vàng ở mặt phải là Antisune.</p>
+  </section>
+
+  <section class="block accent-b" id="pll-1">
+    <h2>PLL 1 – Đưa góc về đúng chỗ</h2>
+    <p>Mặt vàng đã kín, giờ tìm "đèn pha": hai góc cạnh nhau trên cùng một mặt bên có cùng màu. Có đèn pha thì đưa ra mặt sau và làm A-perm. Không có đèn pha ở mặt nào thì làm Y-perm. Có đèn pha ở cả 4 mặt thì góc đã đúng, chuyển sang PLL 2.</p>
+    <div class="cases" data-group="pll1"></div>
+    <p class="caption">PLL 1 · 2 trường hợp góc</p>
+    <p>Mũi tên chỉ mảnh đi từ đâu tới đâu; mũi tên hai đầu là hai mảnh đổi chỗ cho nhau. Y-perm đổi 2 góc chéo và 2 cạnh cùng lúc, nên sau đó có thể cạnh chưa đúng – xử lý tiếp ở PLL 2.</p>
+  </section>
+
+  <section class="block accent-b" id="pll-2">
+    <h2>PLL 2 – Đưa cạnh về đúng chỗ</h2>
+    <p>Góc đã đúng, chỉ còn cạnh. Có một mặt bên hoàn chỉnh thì đưa ra mặt sau và làm Ua hoặc Ub. Không mặt nào hoàn chỉnh thì là H-perm (cạnh đổi với cạnh đối diện) hoặc Z-perm (cạnh đổi với cạnh kề bên).</p>
+    <div class="cases" data-group="pll2"></div>
+    <p class="caption">PLL 2 · 4 trường hợp cạnh</p>
+    <p>Phân biệt Ua và Ub bằng cạnh trước: nếu nó cần đi sang phải là Ua, sang trái là Ub. Nhầm cũng không sao: làm sai công thức sẽ ra trường hợp còn lại, làm thêm một lần là xong.</p>
+  </section>
+
+  <section class="block accent-r" id="meo-luyen-tap">
+    <h2>Mẹo luyện tập</h2>
+    <p>Xoay mặt trên (U, U' hoặc U2) cho khớp đúng hình rồi mới làm công thức. Cầm sai hướng là lỗi hay gặp nhất khi mới học.</p>
+    <ol>
+      <li><strong>Bắt đầu từ những công thức bạn đã biết:</strong> Đường thẳng, Sune, A-perm, Ua, Ub.</li>
+      <li><strong>Học tiếp theo thứ tự:</strong> Chữ L → Antisune → H, Pi → T, Nơ, Đèn pha → Y-perm → H-perm, Z-perm. Mỗi ngày 1–2 công thức là vừa.</li>
+      <li><strong>Tập tay trước, tập mắt sau:</strong> làm mỗi công thức mới 20 lần liên tục trên khối đã giải (làm xong là ra đúng trường hợp ngược lại), chậm và đều tay. Sau đó mới luyện nhận dạng.</li>
+      <li><strong>Luyện nhận dạng:</strong> trên csTimer.net, chọn loại trộn PLL hoặc OLL của 3x3 để chỉ gặp tầng cuối. Đích đến: nhìn hình dưới 1 giây là biết công thức.</li>
+      <li><strong>Trường hợp chưa khớp bảng:</strong> ở PLL 1, nếu bốn góc đã đúng vị trí so với nhau thì bỏ qua bước này. Ở PLL 2, nếu sau khi làm công thức tầng trên còn lệch thì xoay U để khớp nốt.</li>
+    </ol>
+    <p>Hướng dẫn F2L (bước làm trước OLL/PLL): <a href="#f2l" data-goto="f2l">F2L</a></p>
+  </section>
+</div>
+
+<!-- ================= TAB 2: F2L ================= -->
+<div class="panel" id="f2l" role="tabpanel" hidden>
+  <h1>F2L: ghép cặp hai tầng đầu</h1>
+  <p class="meta">Cập nhật 03/12/2026</p>
+  <nav class="toc" aria-label="Mục lục">
+    <a href="#khe-ket">Khe và kẹt</a><a href="#quy-trinh">Quy trình</a><a href="#chen-co-ban">4 cách chèn cơ bản</a><a href="#trang-ngang">Góc trắng hướng ngang</a><a href="#trang-len">Góc trắng hướng lên</a><a href="#bi-ket">Khi mảnh bị kẹt</a><a href="#luyen-f2l">Luyện tập</a>
+  </nav>
+  <p class="lead">F2L thay cho bước 2 và 3 của phương pháp 7 bước. Thay vì đưa 4 góc trắng vào trước rồi mới đưa 4 cạnh tầng giữa vào sau (8 lần chèn), bạn ghép mỗi góc với cạnh của nó thành một cặp rồi chèn cả cặp vào cùng lúc (4 lần chèn).</p>
+
+  <section class="block accent-w" id="khe-ket">
+    <h2>Hai khái niệm: khe và kẹt</h2>
+    <p><strong>Khe</strong> là một chỗ trống cần lấp trong hai tầng dưới. Khi đã làm xong dấu cộng trắng ở mặt dưới, hai tầng dưới còn 4 chỗ trống, nằm ở 4 cạnh đứng của khối, mỗi chỗ kẹp giữa hai mặt bên kề nhau. Mỗi khe gồm 2 vị trí chồng lên nhau:</p>
+    <ul>
+      <li>một <strong>góc</strong> ở tầng dưới, là chỗ của một góc có màu trắng;</li>
+      <li>một <strong>cạnh</strong> ở tầng giữa, ngay phía trên góc đó.</li>
+    </ul>
+    <p>Ví dụ, <strong>khe trước–phải</strong> nằm giữa mặt trước (xanh lá) và mặt phải (cam). Mảnh đúng của nó là góc trắng–xanh–cam ở dưới và cạnh xanh–cam ở trên. Bốn khe được gọi theo vị trí: trước–phải, trước–trái, sau–phải, sau–trái. Làm F2L nghĩa là lấp đầy cả 4 khe, mỗi khe bằng một cặp góc + cạnh.</p>
+    <p>Khi xoay R, cả khe trước–phải được <strong>nâng</strong> lên tầng trên; xoay R' thì khe được <strong>hạ</strong> về chỗ cũ. Xoay F' và F cũng nâng và hạ khe trước–phải theo cách tương tự. Đây là cơ chế của mọi công thức F2L: nâng khe, xoay U để đưa mảnh vào đúng chỗ, rồi hạ khe xuống.</p>
+    <p><strong>Kẹt</strong> là khi một mảnh của cặp bạn đang làm lại nằm trong một khe (ở tầng dưới hoặc tầng giữa) thay vì ở tầng trên. Có hai kiểu:</p>
+    <ul>
+      <li>nằm ở khe của cặp khác, ví dụ cạnh xanh–cam nằm ở tầng giữa giữa mặt sau và mặt trái;</li>
+      <li>nằm đúng khe của nó nhưng sai hướng, ví dụ góc trắng–xanh–cam ở đúng chỗ nhưng màu trắng quay ra mặt trước thay vì xuống dưới.</li>
+    </ul>
+    <p>Xoay U không chạm tới mảnh bị kẹt, nên phải dùng bộ 3 bước ở phần <a href="#bi-ket">"Khi mảnh bị kẹt"</a> để đưa nó lên tầng trên trước.</p>
+  </section>
+
+  <section class="block accent-g" id="quy-trinh">
+    <h2>Quy trình cho mỗi cặp</h2>
+    <p>Luôn làm việc với <strong>khe trước–phải</strong> (khe giữa mặt trước và mặt phải, ở tầng giữa). Muốn làm khe khác thì xoay cả khối cho khe đó ra vị trí trước–phải. Mọi hình trong phần này lấy mặt trước là xanh lá, mặt phải là cam, nên cặp cần chèn là góc trắng–xanh–cam và cạnh xanh–cam. Với cặp khác, bạn thay bằng màu tương ứng.</p>
+    <ol>
+      <li><strong>Đặt góc lên trên khe.</strong> Xoay U cho góc nằm ngay trên khe, tức ở vị trí trên–trước–phải. Trong tất cả các hình, góc luôn nằm ở đây.</li>
+      <li><strong>Nhận dạng.</strong> Nhìn hai điều: mặt trắng của góc quay về đâu (ra trước, sang phải, hay lên trên), và cạnh đang ở đâu, màu nào của nó hướng lên.</li>
+      <li><strong>Làm công thức.</strong> Có tất cả 24 trường hợp khi cả góc và cạnh cùng nằm ở tầng trên. Bảng dưới đây liệt kê đủ cả 24, mỗi công thức đều đã được kiểm tra bằng mô phỏng: giải đúng cặp và không phá các phần đã xong.</li>
+    </ol>
+    <p><strong>Không cần học thuộc cả 24.</strong> Mọi công thức F2L đều lặp lại một mẫu: nâng khe lên (R hoặc F'), xoay U để đưa mảnh vào đúng chỗ, rồi hạ khe xuống (R' hoặc F). Khe được trả về vị trí cũ nên tầng dưới không bị phá. Học kỹ 4 cách chèn cơ bản, rồi xem các trường hợp còn lại là cách đưa cặp về một trong 4 tình huống đó.</p>
+    <p><strong>Cách đọc hình:</strong> giống bảng OLL/PLL, nhìn từ trên xuống, mặt trước ở phía dưới hình. Chỉ hai mảnh cần ghép được tô màu, ô trắng là mặt trắng của góc. Ô xám là các mảnh khác, chưa cần để ý.</p>
+  </section>
+
+  <section class="block accent-g" id="chen-co-ban">
+    <h2>4 cách chèn cơ bản</h2>
+    <p>Bốn trường hợp này là nền của mọi trường hợp khác, nên cần làm thật nhuần nhuyễn trước. Ở TH 1 và TH 2, góc và cạnh đã dính thành cặp (cùng màu ở mặt trên): chỉ cần xoay U để tránh khe ra, nâng khe lên, rồi hạ xuống kèm cả cặp. Ở TH 3 và TH 4, góc và cạnh đứng xa nhau nhưng đúng vị trí để 3 bước vừa ghép vừa chèn.</p>
+    <div class="cases pairs" data-group="f2la"></div>
+    <p class="caption">F2L · 4 cách chèn cơ bản, khe trước–phải</p>
+    <p>Mỗi hàng là một cặp đối xứng: hai trường hợp giống nhau nhưng đổi vai trò mặt trước và mặt phải, nên từ công thức bên này suy ra được bên kia: đổi R thành F', R' thành F, U thành U' và ngược lại. Ở vài hàng phía dưới (TH 9–10, 11–12, 15–16, 23–24), bảng chọn một công thức khác dễ xoay hơn, nhưng cách suy ra này vẫn đúng. Từ đây trở đi, mỗi hàng trong bảng cũng xếp theo cặp đối xứng như vậy.</p>
+  </section>
+
+  <section class="block accent-o" id="trang-ngang">
+    <h2>Góc trắng hướng ngang</h2>
+    <p>Mặt trắng của góc quay ra trước hoặc sang phải, cạnh chưa dính vào góc. Cột trái là trắng ra trước, cột phải là trắng sang phải. Tìm hàng theo vị trí của cạnh, rồi theo màu của cạnh hướng lên.</p>
+    <div class="cases pairs" data-group="f2lb"></div>
+    <p class="caption">F2L · góc trắng hướng ngang · 12 trường hợp</p>
+    <p>Phần lớn công thức ở đây gồm 2 đoạn: đoạn đầu (4 bước) ghép góc với cạnh thành cặp hoặc đặt chúng vào thế thuận, đoạn sau (3–4 bước) chèn cặp vào khe theo kiểu nâng khe – xoay U – hạ khe. TH 15 có dùng mặt D: cặp R' D' R … R' D R tự trả mặt D về chỗ cũ, nên dấu cộng trắng không bị phá.</p>
+  </section>
+
+  <section class="block accent-r" id="trang-len">
+    <h2>Góc trắng hướng lên</h2>
+    <p>Mặt trắng của góc nằm trên đỉnh. Đây là nhóm khó tự mò nhất, vì phải xoay góc cho trắng quay ra ngoài trước khi ghép, nên đáng học thuộc sớm. Tìm hàng theo vị trí của cạnh và màu cạnh hướng lên.</p>
+    <div class="cases pairs" data-group="f2lc"></div>
+    <p class="caption">F2L · góc trắng hướng lên · 8 trường hợp</p>
+    <p>TH 17–20 bắt đầu bằng R U2 R' hoặc F' U2 F (có khi thêm một lần xoay U trước). Đoạn này lật mặt trắng của góc từ trên đỉnh ra mặt bên, đưa cặp về nhóm góc trắng hướng ngang, rồi chèn như đã biết. TH 21–24 thì đi theo hướng khác: ghép góc với cạnh thành cặp trước, rồi mới chèn cả cặp (TH 21–23 kết thúc đúng bằng cách chèn của TH 1 hoặc TH 2).</p>
+  </section>
+
+  <section class="block accent-b" id="bi-ket">
+    <h2>Khi mảnh bị kẹt, và các khe còn lại</h2>
+    <p>Nếu góc hoặc cạnh của cặp đang nằm trong một khe ở tầng dưới (sai chỗ hoặc sai hướng), hãy đưa nó lên tầng trên trước, rồi quay lại quy trình ở trên. Mỗi khe có một bộ 3 bước đẩy mảnh lên mà không phá các khe khác:</p>
+    <table>
+      <thead><tr><th>Khe chứa mảnh bị kẹt</th><th>Đưa lên bằng</th></tr></thead>
+      <tbody>
+        <tr><td style="font-family:inherit;font-weight:400">Trước–phải</td><td style="font-family:var(--mono);font-weight:700">R U R'</td></tr>
+        <tr><td style="font-family:inherit;font-weight:400">Trước–trái</td><td style="font-family:var(--mono);font-weight:700">L' U' L</td></tr>
+        <tr><td style="font-family:inherit;font-weight:400">Sau–phải</td><td style="font-family:var(--mono);font-weight:700">R' U' R</td></tr>
+        <tr><td style="font-family:inherit;font-weight:400">Sau–trái</td><td style="font-family:var(--mono);font-weight:700">L U L'</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Lưu ý: mảnh đang nằm ở vị trí trên–trước–phải (với khe trước–phải) sẽ bị kéo xuống khe sau 3 bước này. Nếu đó là mảnh cùng cặp thì xoay U để tránh nó ra trước khi làm.</p>
+    <p><strong>Làm khe trước–trái mà không xoay cả khối:</strong> lật gương công thức. Đổi R thành L, giữ nguyên F, rồi đảo chiều mọi bước (có dấu ' thì bỏ, không có thì thêm; bước xoay 2 giữ nguyên). Ví dụ <code>R U R'</code> thành <code>L' U' L</code>, và <code>F' U' F</code> thành <code>F U F'</code>. Cả 24 công thức lật gương đều đã được kiểm tra bằng mô phỏng.</p>
+    <p><strong>Khe sau:</strong> người mới nên xoay cả khối (y hoặc y') để đưa khe đó ra trước. Khi đã quen, hãy ưu tiên chọn cặp nào đang dễ nhất thay vì làm theo thứ tự cố định.</p>
+  </section>
+
+  <section class="block accent-y" id="luyen-f2l">
+    <h2>Luyện tập và nhìn trước</h2>
+    <p>F2L là nơi tốn nhiều thời gian nhất, nên cũng là nơi tiết kiệm được nhiều nhất khi luyện.</p>
+    <ol>
+      <li><strong>Tuần đầu:</strong> chỉ dùng 4 cách chèn cơ bản. Gặp trường hợp khác thì tự mò cách đưa cặp về 1 trong 4 tình huống đó, có bảng để đối chiếu khi bí.</li>
+      <li><strong>Tiếp theo:</strong> học nhóm góc trắng hướng lên, vì đây là nhóm khó tự mò nhất. Sau đó mới đến nhóm góc trắng hướng ngang.</li>
+      <li><strong>Luyện riêng:</strong> trộn khối, làm dấu cộng rồi bấm giờ riêng phần F2L. Mốc tham khảo khi đã quen: F2L dưới 20 giây, sau đó hướng tới dưới 12 giây.</li>
+      <li><strong>Nhìn trước:</strong> khi đang chèn cặp này, mắt đã đi tìm góc và cạnh của cặp tiếp theo. Luyện bằng cách xoay thật chậm, khoảng 1 bước mỗi giây, nhưng không được dừng tay lần nào.</li>
+      <li><strong>Hạn chế xoay cả khối:</strong> mỗi lần xoay cả khối là một lần mắt phải tìm lại mảnh. Ưu tiên các cặp đang ở phía trước và dùng công thức lật gương cho khe trái.</li>
+    </ol>
+    <p>Sau F2L, chuyển sang <a href="#ollpll" data-goto="ollpll">bảng tra OLL/PLL</a>.</p>
+  </section>
+</div>
+</main>
+
+<footer>
+  <div class="stripe" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="inner">Quy ước màu: vàng trên, trắng dưới, xanh lá trước, cam phải. Mọi công thức trên trang đã được kiểm tra bằng mô phỏng khối Rubik.</div>
+</footer>
+
+<dialog id="player-dialog" aria-labelledby="player-title">
+  <div class="modal-head"><h3 id="player-title">Xem xoay</h3><button class="btn" id="player-close" aria-label="Đóng">Đóng ✕</button></div>
+  <div class="modal-body">
+    <div class="alg" id="player-alg"></div>
+    <div id="player-wrap"><span class="muted">Đang tải bộ mô phỏng…</span></div>
+    <p class="muted" style="margin:10px 0 0">Khối bắt đầu ở đúng trường hợp trong hình (vàng trên, xanh lá trước). Bấm ▶ để chạy, kéo để xoay góc nhìn.</p>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const CASES = {"oll1":[{"id":"eo_dot","name":"Chấm","hint":"Chỉ có tâm vàng","alg":"F R U R' U' F' f R U R' U' f'","s":".y...x..yxyxy..x...y.","arrows":[]},{"id":"eo_L","name":"Chữ L","hint":"Chữ L ở góc trước–phải","alg":"f R U R' U' f'","s":".y...x..yxyyx..y...x.","arrows":[]},{"id":"eo_line","name":"Đường thẳng","hint":"Đường vàng nằm ngang","alg":"F R U R' U' F'","s":".y...x..xyyyx..x...y.","arrows":[]}],"oll2":[{"id":"co_sune","name":"Sune","hint":"Góc vàng lên ở trước–trái","alg":"R U R' U R U2 R'","s":"yxxxxyxyxyyyxxyyxxxxy","arrows":[]},{"id":"co_anti","name":"Antisune","hint":"Góc vàng lên ở sau–phải","alg":"R U2 R' U' R U' R'","s":"xxxyxyyxxyyyxxxyxyyxx","arrows":[]},{"id":"co_H","name":"H","hint":"Vàng ở mặt trái và mặt phải","alg":"R U R' U R U' R' U R U2 R'","s":"xxxyxyxyxyyyxyxyxyxxx","arrows":[]},{"id":"co_pi","name":"Pi","hint":"Cặp vàng ở mặt trái","alg":"R U2 R2 U' R2 U' R2 U2 R","s":"xxyyxyxxxyyyxyxyxxxxy","arrows":[]},{"id":"co_head","name":"Đèn pha (U)","hint":"Đèn pha vàng ở mặt trước","alg":"R2 D R' U2 R D' R' U2 R'","s":"xxxxyyyxxyyyxxxyxxyxy","arrows":[]},{"id":"co_T","name":"T","hint":"Hai góc vàng lên ở bên phải","alg":"r U R' U' r' F R F'","s":"yxxxxyyxxyyyxxxyyxyxx","arrows":[]},{"id":"co_bow","name":"Nơ (L)","hint":"Hai góc vàng lên chéo nhau","alg":"F' r U R' U' r' F R","s":"xxxyxyyxxyyyxxyyxxxxy","arrows":[]}],"pll1":[{"id":"cp_A","name":"A-perm (đèn pha)","hint":"Đèn pha ở mặt sau","alg":"R' F R' B2 R F' R' B2 R2","s":"obobyyygryyyoryyyrggb","arrows":[[73.2,73.2,28.9,28.9,false],[28.0,24.0,69.0,24.0,false],[76.0,28.0,76.0,69.0,false]]},{"id":"cp_Y","name":"Y-perm (đổi chéo)","hint":"Không có đèn pha nào","alg":"F R U' R' U' R U R' F' R U R' U' R' F R F'","s":"grboyyyobyyyoryyyrggb","arrows":[[71.1,71.1,28.9,28.9,true],[45.1,28.9,28.9,45.1,true]]}],"pll2":[{"id":"ep_Ua","name":"Ua","hint":"Mặt sau hoàn chỉnh, 3 cạnh xoay vòng","alg":"R U' R U R U R U' R' U' R2","s":"bbbryyyogyyyrryyyogog","arrows":[[72.0,50.0,31.0,50.0,false],[26.8,52.8,45.1,71.1,false],[52.8,73.2,71.1,54.9,false]]},{"id":"ep_Ub","name":"Ub","hint":"Mặt sau hoàn chỉnh, xoay vòng ngược","alg":"R2 U R U R' U' R' U' R' U R'","s":"bbbryyyooyyygryyyogrg","arrows":[[47.2,73.2,28.9,54.9,false],[73.2,52.8,54.9,71.1,false],[28.0,50.0,69.0,50.0,false]]},{"id":"ep_H","name":"H-perm","hint":"Đổi 2 cặp cạnh đối diện","alg":"M2 U M2 U2 M2 U M2","s":"bgbryyyooyyyrryyyogbg","arrows":[[69.0,50.0,31.0,50.0,true],[50.0,69.0,50.0,31.0,true]]},{"id":"ep_Z","name":"Z-perm","hint":"Đổi 2 cặp cạnh kề nhau","alg":"M' U M2 U M2 U M' U2 M2 U'","s":"bobryyyogyyybryyyogrg","arrows":[[45.1,71.1,28.9,54.9,true],[71.1,45.1,54.9,28.9,true]]}],"f2la":[{"id":"th1","name":"TH 1","hint":"Trắng ra trước; cạnh phải, xanh lên","alg":"U R U' R'","s":"xxxxxxxxxxygoxxxgoxxw","arrows":[]},{"id":"th2","name":"TH 2","hint":"Trắng sang phải; cạnh trước, cam lên","alg":"U' F' U F","s":"xxxxxxxxxxyxxxxoowxgg","arrows":[]},{"id":"th3","name":"TH 3","hint":"Trắng ra trước; cạnh trái, cam lên","alg":"F' U' F","s":"xxxxxxxxgoyxxxxxgoxxw","arrows":[]},{"id":"th4","name":"TH 4","hint":"Trắng sang phải; cạnh sau, xanh lên","alg":"R U R'","s":"xoxxxgxxxxyxxxxxowxxg","arrows":[]}],"f2lb":[{"id":"th5","name":"TH 5","hint":"Trắng ra trước; cạnh sau, xanh lên","alg":"U' R U R' U2 R U' R'","s":"xoxxxgxxxxyxxxxxgoxxw","arrows":[]},{"id":"th6","name":"TH 6","hint":"Trắng sang phải; cạnh trái, cam lên","alg":"U F' U' F U2 F' U F","s":"xxxxxxxxgoyxxxxxowxxg","arrows":[]},{"id":"th7","name":"TH 7","hint":"Trắng ra trước; cạnh trái, xanh lên","alg":"U' R U2 R' U2 R U' R'","s":"xxxxxxxxogyxxxxxgoxxw","arrows":[]},{"id":"th8","name":"TH 8","hint":"Trắng sang phải; cạnh sau, cam lên","alg":"U F' U2 F U2 F' U F","s":"xgxxxoxxxxyxxxxxowxxg","arrows":[]},{"id":"th9","name":"TH 9","hint":"Trắng ra trước; cạnh sau, cam lên","alg":"U' R U' R' U F' U' F","s":"xgxxxoxxxxyxxxxxgoxxw","arrows":[]},{"id":"th10","name":"TH 10","hint":"Trắng sang phải; cạnh trái, xanh lên","alg":"U' R U R' U R U R'","s":"xxxxxxxxogyxxxxxowxxg","arrows":[]},{"id":"th11","name":"TH 11","hint":"Trắng ra trước; cạnh phải, cam lên","alg":"U' R U2 R' U F' U' F","s":"xxxxxxxxxxyogxxxgoxxw","arrows":[]},{"id":"th12","name":"TH 12","hint":"Trắng sang phải; cạnh trước, xanh lên","alg":"R U' R' U R U' R' U2 R U' R'","s":"xxxxxxxxxxyxxxxgowxog","arrows":[]},{"id":"th13","name":"TH 13","hint":"Trắng ra trước; cạnh trước, cam lên","alg":"U F' U F U' F' U' F","s":"xxxxxxxxxxyxxxxogoxgw","arrows":[]},{"id":"th14","name":"TH 14","hint":"Trắng sang phải; cạnh phải, xanh lên","alg":"U' R U' R' U R U R'","s":"xxxxxxxxxxygoxxxowxxg","arrows":[]},{"id":"th15","name":"TH 15","hint":"Trắng ra trước; cạnh trước, xanh lên","alg":"R' D' R U' R' D R U R U' R'","s":"xxxxxxxxxxyxxxxggoxow","arrows":[]},{"id":"th16","name":"TH 16","hint":"Trắng sang phải; cạnh phải, cam lên","alg":"R U' R' U2 F' U' F","s":"xxxxxxxxxxyogxxxowxxg","arrows":[]}],"f2lc":[{"id":"th17","name":"TH 17","hint":"Trắng hướng lên; cạnh phải, xanh lên","alg":"R U2 R' U' R U R'","s":"xxxxxxxxxxygoxxxwgxxo","arrows":[]},{"id":"th18","name":"TH 18","hint":"Trắng hướng lên; cạnh trước, cam lên","alg":"F' U2 F U F' U' F","s":"xxxxxxxxxxyxxxxowgxgo","arrows":[]},{"id":"th19","name":"TH 19","hint":"Trắng hướng lên; cạnh sau, xanh lên","alg":"U R U2 R' U R U' R'","s":"xoxxxgxxxxyxxxxxwgxxo","arrows":[]},{"id":"th20","name":"TH 20","hint":"Trắng hướng lên; cạnh trái, cam lên","alg":"U' F' U2 F U' F' U F","s":"xxxxxxxxgoyxxxxxwgxxo","arrows":[]},{"id":"th21","name":"TH 21","hint":"Trắng hướng lên; cạnh trái, xanh lên","alg":"U2 R U R' U R U' R'","s":"xxxxxxxxogyxxxxxwgxxo","arrows":[]},{"id":"th22","name":"TH 22","hint":"Trắng hướng lên; cạnh sau, cam lên","alg":"U2 F' U' F U' F' U F","s":"xgxxxoxxxxyxxxxxwgxxo","arrows":[]},{"id":"th23","name":"TH 23","hint":"Trắng hướng lên; cạnh trước, xanh lên","alg":"U R U' R' U' R U' R' U R U' R'","s":"xxxxxxxxxxyxxxxgwgxoo","arrows":[]},{"id":"th24","name":"TH 24","hint":"Trắng hướng lên; cạnh phải, cam lên","alg":"F U R U' R' F' R U' R'","s":"xxxxxxxxxxyogxxxwgxxo","arrows":[]}]};
+
+const COLORS = {y:'#FFD500', w:'#FFFFFF', g:'#009E60', o:'#FF5800', b:'#0051BA', r:'#C41E3A', x:'#B7BCC3'};
+const NS = 'http://www.w3.org/2000/svg';
+
+// Sticker layout: 0-2 back strip, then 3 rows of [left, U, U, U, right], then 18-20 front strip
+function geo(i){
+  if (i < 3) return [12 + 26*i, 1, 24, 8];
+  if (i > 17) return [12 + 26*(i-18), 91, 24, 8];
+  const r = Math.floor((i-3)/5), m = (i-3) % 5;
+  if (m === 0) return [1, 12 + 26*r, 8, 24];
+  if (m === 4) return [91, 12 + 26*r, 8, 24];
+  return [12 + 26*(m-1), 12 + 26*r, 24, 24];
+}
+function el(tag, attrs){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; }
+let svgCount = 0;
+function drawCase(c){
+  const id = 'ah' + (svgCount++);
+  const svg = el('svg', {viewBox:'0 0 100 100', role:'img', 'aria-label': c.name});
+  const defs = el('defs', {});
+  const mk = el('marker', {id, viewBox:'0 0 10 10', refX:'7', refY:'5', markerWidth:'4', markerHeight:'4', orient:'auto-start-reverse'});
+  mk.appendChild(el('path', {d:'M0 0L10 5L0 10z', fill:'#16181c'}));
+  defs.appendChild(mk); svg.appendChild(defs);
+  svg.appendChild(el('rect', {x:'9.5', y:'9.5', width:'81', height:'81', rx:'6', fill:'#1b1d21'}));
+  [...c.s].forEach((ch, i) => {
+    const [x, y, w, h] = geo(i);
+    if (ch === '.') { svg.appendChild(el('rect', {x, y, width:w, height:h, rx:'3', fill:'none', stroke:'#9aa0a8', 'stroke-dasharray':'2 2', 'stroke-width':'0.8'})); return; }
+    svg.appendChild(el('rect', {x, y, width:w, height:h, rx:'3', fill:COLORS[ch], stroke: ch === 'w' ? '#16181c' : '#2a2d33', 'stroke-width': ch === 'w' ? '1.4' : '0.7'}));
+  });
+  c.arrows.forEach(([x1, y1, x2, y2, both]) => {
+    const d = `M${x1} ${y1}L${x2} ${y2}`;
+    svg.appendChild(el('path', {d, stroke:'#ffffff', 'stroke-width':'5', 'stroke-linecap':'round', fill:'none'}));
+    const p = el('path', {d, stroke:'#16181c', 'stroke-width':'2', fill:'none', 'marker-end':`url(#${id})`});
+    if (both) p.setAttribute('marker-start', `url(#${id})`);
+    svg.appendChild(p);
+  });
+  return svg;
+}
+function renderGroups(){
+  document.querySelectorAll('.cases[data-group]').forEach(box => {
+    (CASES[box.dataset.group] || []).forEach(c => {
+      const card = document.createElement('article'); card.className = 'case'; card.id = 'case-' + c.id;
+      card.appendChild(drawCase(c));
+      const body = document.createElement('div');
+      body.innerHTML = `<h3></h3><p class="hint"></p><div class="alg"></div>
+        <div class="actions"><button class="btn copy" type="button">Sao chép</button><button class="btn play" type="button">▶ Xem xoay</button></div>`;
+      body.querySelector('h3').textContent = c.name;
+      body.querySelector('.hint').textContent = c.hint;
+      body.querySelector('.alg').textContent = c.alg;
+      body.querySelector('.copy').addEventListener('click', () => copyAlg(c.alg));
+      body.querySelector('.play').addEventListener('click', () => openPlayer(c));
+      card.appendChild(body); box.appendChild(card);
+    });
+  });
+}
+
+// Tabs
+function showTab(name, scroll){
+  document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
+  document.querySelectorAll('.panel').forEach(p => p.hidden = p.id !== name);
+  if (scroll) window.scrollTo({top:0});
+}
+function panelOf(hash){
+  const t = hash && document.getElementById(hash.slice(1));
+  if (!t) return null;
+  return t.classList.contains('panel') ? t.id : (t.closest('.panel') || {}).id;
+}
+document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => { history.replaceState(null, '', '#' + b.dataset.tab); showTab(b.dataset.tab, true); }));
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]'); if (!a) return;
+  const p = panelOf(a.getAttribute('href'));
+  if (p) { showTab(p, a.hasAttribute('data-goto')); if (a.hasAttribute('data-goto')) { e.preventDefault(); history.replaceState(null, '', '#' + p); } }
+});
+window.addEventListener('hashchange', () => { const p = panelOf(location.hash); if (p) showTab(p); });
+
+// Copy
+const toast = document.getElementById('toast');
+function flash(msg){ toast.textContent = msg; toast.classList.add('show'); clearTimeout(flash.t); flash.t = setTimeout(() => toast.classList.remove('show'), 1600); }
+async function copyAlg(alg){
+  try { await navigator.clipboard.writeText(alg); flash('Đã sao chép: ' + alg); }
+  catch { const t = document.createElement('textarea'); t.value = alg; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); flash('Đã sao chép: ' + alg); }
+}
+
+// 3D player (cubing.js, loaded on demand from CDN)
+function invert(alg){
+  return alg.trim().split(/\s+/).reverse().map(m => m.endsWith("'") ? m.slice(0, -1) : m.endsWith('2') ? m : m + "'").join(' ');
+}
+let twistyReady = null;
+function loadTwisty(){ return twistyReady ||= import('https://cdn.cubing.net/v0/js/cubing/twisty'); }
+const dlg = document.getElementById('player-dialog');
+document.getElementById('player-close').addEventListener('click', () => dlg.close());
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+dlg.addEventListener('close', () => { document.getElementById('player-wrap').innerHTML = ''; });
+async function openPlayer(c){
+  document.getElementById('player-title').textContent = c.name;
+  document.getElementById('player-alg').textContent = c.alg;
+  const wrap = document.getElementById('player-wrap');
+  wrap.innerHTML = '<span class="muted">Đang tải bộ mô phỏng…</span>';
+  if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+  try {
+    await loadTwisty();
+    const p = document.createElement('twisty-player');
+    // z2: yellow on top, green in front (same as the diagrams); then the inverse sets up the case
+    p.setAttribute('experimental-setup-alg', 'z2 ' + invert(c.alg));
+    p.setAttribute('alg', c.alg);
+    p.setAttribute('background', 'none');
+    p.setAttribute('control-panel', 'bottom-row');
+    wrap.innerHTML = ''; wrap.appendChild(p);
+  } catch (err) {
+    twistyReady = null;
+    wrap.innerHTML = '<span class="muted" style="padding:20px;text-align:center">Không tải được bộ mô phỏng 3D. Hãy kiểm tra kết nối mạng rồi thử lại.</span>';
+  }
+}
+
+renderGroups();
+showTab(panelOf(location.hash) || 'ollpll');
+if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t && !t.classList.contains('panel')) requestAnimationFrame(() => t.scrollIntoView({behavior:'instant', block:'start'})); }
+</script>
+</body>
+</html>
